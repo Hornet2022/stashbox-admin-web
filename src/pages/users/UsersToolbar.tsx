@@ -56,7 +56,7 @@ export function UsersToolbar({
             type="text"
             value={keyword}
             onChange={(e) => onKeywordChange(e.target.value)}
-            placeholder="按邮箱或昵称搜索"
+            placeholder="按用户名 / 邮箱 / 昵称搜索"
             className={inputClass}
           />
         </div>

@@ -49,7 +49,16 @@ function UserCell({ user }: { user: UserRow }) {
       <div className="truncate text-sm font-medium text-ink dark:text-neutral-100">
         {user.display_name || '未设昵称'}
       </div>
-      {/* 27 个用户里只有 2 个有邮箱。邮箱作为昵称的第二行：有人才有，
+      {/* 唯一用户名（后端迁移 0043）。放在昵称下面而不是单开一列：
+          昵称全是「听友」时，它是运营唯一能分辨"这是谁"的抓手；
+          而表格已经有 8 列，再加一列会把「注册时间」挤到折叠区。
+          等宽字体 ⇒ 一眼看出这是标识符不是昵称。 */}
+      {user.username ? (
+        <div className="truncate font-mono text-xs text-neutral-500 dark:text-neutral-400">
+          {user.username}
+        </div>
+      ) : null}
+      {/* 27 个用户里只有 2 个有邮箱。邮箱作为昵称的第三行：有人才有，
           不占额外栏宽，也不会像独立列那样铺一屏破折号。 */}
       {user.email ? (
         <div className="truncate text-xs text-neutral-400 dark:text-neutral-500">

@@ -164,6 +164,15 @@ export interface UserRow {
   id: number
   email?: string | null
   display_name?: string | null
+  /**
+   * 唯一用户名（后端迁移 0043）。
+   *
+   * 为什么单独一列：`display_name`（昵称）**可以重名** —— 内测期所有账号的昵称
+   * 都是常量「听友」，运营在列表里看到的全是同名 ⇒ 唯一标识必须单独可见。
+   * 后端在**没有值时返 null**（`AdminUserItem.username: str = ""`，
+   * 老数据可能是空串）⇒ 这里显式带上 null，渲染时自己兜底。
+   */
+  username?: string | null
   role?: string
   tier?: string
   status?: string
