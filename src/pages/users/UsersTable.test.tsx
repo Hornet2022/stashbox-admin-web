@@ -162,4 +162,48 @@ describe('UsersTable', () => {
     )
     expect(screen.getByText(/共 1,234 条/)).toBeInTheDocument()
   })
+
+  // ── 唯一用户名（迁移 0043）─────────────────────────────────────────
+  //
+  // 为什么锁它：内测期所有账号昵称都是常量「听友」⇒ 列表里看到的全是同名，
+  // 运营唯一能分辨「是哪一个」的抓手就是这行唯一用户名。
+  // 它必须**看得见**（渲染出来）且**认得出**（等宽字体，区别于昵称）。
+
+  it('username 有值 → 在昵称与邮箱之间渲染一行等宽的唯一用户名', () => {
+    render(
+      <UsersTable
+        rows={[{ ...baseUser, username: 'd-XIAOMI14PR_3F9A2C71' }]}
+        total={1}
+        loading={false}
+        hasError={false}
+        onAdjust={() => {}}
+      />,
+    )
+    expect(desktop().getByText('d-XIAOMI14PR_3F9A2C71')).toBeInTheDocument()
+    // 顺序：昵称 → username → 邮箱
+    const cell = desktop().getByText('Alice').parentElement
+    expect(cell?.children.length).toBe(3)
+    expect(cell?.children[1].textContent).toBe('d-XIAOMI14PR_3F9A2C71')
+    // 等宽字体 ⇒ 一眼看出这是标识符不是昵称
+    expect(cell?.children[1].className).toContain('font-mono')
+  })
+
+  it('username 缺失或为空 → 不渲染这一行（不留空白行）', () => {
+    render(
+      <UsersTable
+        rows={[
+          { ...baseUser, username: undefined },
+          { ...baseUser, id: 2, username: '' },
+        ]}
+        total={2}
+        loading={false}
+        hasError={false}
+        onAdjust={() => {}}
+      />,
+    )
+    // 两行都只有「昵称 + 邮箱」两行，没有多出空的标识行
+    for (const nickname of desktop().getAllByText('Alice')) {
+      expect(nickname.parentElement?.children.length).toBe(2)
+    }
+  })
 })
